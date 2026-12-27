@@ -1,0 +1,20 @@
+.DS_Store
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+spark-warehouse/
+metastore_db/
+derby.log
+*.log
+# Data: the source dataset states no licence, so it is fetched, not redistributed
+dataset/*.csv
+dataset/*.xlsx
+/data/
+# Secrets - never commit
+.env
+*.json.key
+*service_account*.json
+*credentials*.json
+keys/

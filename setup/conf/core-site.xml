@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<configuration>
+  <!-- Address every HDFS client uses when a path has no scheme. -->
+  <property><name>fs.defaultFS</name><value>hdfs://localhost:9000</value></property>
+  <!-- Base folder for Hadoop's working files; the default, /tmp, is wiped on reboot. -->
+  <property><name>hadoop.tmp.dir</name><value>@BDA_HOME@/hdfs/tmp</value></property>
+</configuration>

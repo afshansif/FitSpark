@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<configuration>
+  <!-- One copy of each block: there is only one DataNode to hold it. -->
+  <property><name>dfs.replication</name><value>1</value></property>
+  <!-- NameNode metadata: the file tree and the block map. -->
+  <property><name>dfs.namenode.name.dir</name><value>file://@BDA_HOME@/hdfs/namenode</value></property>
+  <!-- DataNode storage: the actual file blocks. -->
+  <property><name>dfs.datanode.data.dir</name><value>file://@BDA_HOME@/hdfs/datanode</value></property>
+</configuration>

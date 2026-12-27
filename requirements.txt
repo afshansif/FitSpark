@@ -1,0 +1,23 @@
+# Versions fixed by the project brief
+pyspark==3.5.7
+numpy==1.26.4
+pandas==2.2.3
+pyarrow==17.0.0
+gradio==6.32.0
+pandas-gbq==0.35.3
+# Not fixed by the brief
+google-cloud-bigquery
+google-auth
+google-auth-oauthlib
+db-dtypes
+notebook
+openpyxl
+matplotlib
+seaborn
+plotly
+requests
+textblob
+wordcloud
+pytest
+fastapi
+uvicorn

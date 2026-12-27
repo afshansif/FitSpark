@@ -1,0 +1,27 @@
+{
+  "rows": 19489,
+  "before": {
+    "rmse": 77.066,
+    "mae": 52.766,
+    "r2": 0.971
+  },
+  "after": {
+    "rmse": 77.048,
+    "mae": 52.752,
+    "r2": 0.971
+  },
+  "params": {
+    "regParam": 0.1,
+    "elasticNetParam": 1.0
+  },
+  "top3": [
+    "session_duration_hours",
+    "experience_level",
+    "water_intake_liters"
+  ],
+  "without_top3": {
+    "rmse": 278.798,
+    "mae": 225.312,
+    "r2": 0.62
+  }
+}

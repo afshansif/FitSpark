@@ -1,0 +1,7 @@
+{
+  "name": "FitSpark",
+  "dataColors": ["#2A7F8E", "#E08E45", "#5B6C9E", "#8AA35B", "#C8553D", "#9AA5B1"],
+  "background": "#FFFFFF",
+  "foreground": "#1F2D3A",
+  "tableAccent": "#2A7F8E"
+}

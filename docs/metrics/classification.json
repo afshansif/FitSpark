@@ -1,0 +1,77 @@
+{
+  "logistic": {
+    "train": {
+      "accuracy": 0.999,
+      "f1": 0.999
+    },
+    "test": {
+      "accuracy": 0.999,
+      "f1": 0.999
+    }
+  },
+  "forest": {
+    "train": {
+      "accuracy": 0.591,
+      "f1": 0.527
+    },
+    "test": {
+      "accuracy": 0.574,
+      "f1": 0.503
+    }
+  },
+  "top3": [
+    "calories_burned",
+    "session_duration_hours",
+    "experience_level"
+  ],
+  "without_top3": {
+    "logistic": {
+      "train": {
+        "accuracy": 0.269,
+        "f1": 0.267
+      },
+      "test": {
+        "accuracy": 0.257,
+        "f1": 0.256
+      }
+    },
+    "forest": {
+      "train": {
+        "accuracy": 0.378,
+        "f1": 0.375
+      },
+      "test": {
+        "accuracy": 0.25,
+        "f1": 0.245
+      }
+    }
+  },
+  "without_calories": {
+    "logistic": {
+      "train": {
+        "accuracy": 0.271,
+        "f1": 0.27
+      },
+      "test": {
+        "accuracy": 0.251,
+        "f1": 0.25
+      }
+    },
+    "forest": {
+      "train": {
+        "accuracy": 0.372,
+        "f1": 0.368
+      },
+      "test": {
+        "accuracy": 0.243,
+        "f1": 0.239
+      }
+    }
+  },
+  "classes": [
+    "Cardio",
+    "HIIT",
+    "Strength",
+    "Yoga"
+  ]
+}

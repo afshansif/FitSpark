@@ -1,0 +1,20 @@
+group,value,rows,reg_mae,reg_mean_error,avg_kcal,forest_accuracy
+gender,Female,10028,58.821,-7.693,1279.585,0.588
+gender,Male,9972,61.015,-9.302,1280.637,0.588
+age_group,30-44,7093,60.734,-9.759,1283.623,0.577
+age_group,45+,7181,58.612,-7.677,1271.572,0.59
+age_group,under 30,5726,60.536,-7.955,1286.465,0.6
+workout_type,Cardio,4923,17.838,-0.045,1211.545,0.074
+workout_type,HIIT,4974,103.882,-34.153,1652.533,0.831
+workout_type,Strength,5071,34.281,0.111,1361.43,0.494
+workout_type,Yoga,5032,83.455,-0.073,897.107,0.946
+experience_level,1,7756,57.08,-5.669,950.01,0.512
+experience_level,2,8346,30.086,9.682,1274.379,0.698
+experience_level,3,3898,129.424,-53.037,1949.192,0.503
+sim_city,Faisalabad,1998,61.028,-9.999,1284.615,0.594
+sim_city,Islamabad,3240,60.369,-9.452,1290.809,0.585
+sim_city,Karachi,4271,60.159,-9.23,1267.271,0.587
+sim_city,Lahore,4370,61.211,-9.308,1292.886,0.59
+sim_city,Multan,1604,57.392,-2.928,1274.344,0.592
+sim_city,Peshawar,3378,58.912,-9.158,1274.964,0.591
+sim_city,Quetta,1139,57.317,-3.136,1264.273,0.564

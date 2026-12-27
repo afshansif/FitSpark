@@ -1,0 +1,31 @@
+// Tables: Sessions (sessions.csv), Branches (branches.xlsx), Plans (plans.json), Exercises (MySQL)
+// Money is in PKR and simulated. Create Calendar first, then mark it as the date table.
+
+// --- Calculated table
+Calendar =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2023, 1, 1 ), DATE ( 2025, 12, 31 ) ),
+    "Year", YEAR ( [Date] ),
+    "Month", FORMAT ( [Date], "yyyy-MM" )
+)
+
+// --- Calculated columns on Sessions
+Session Date = DATE ( YEAR ( Sessions[sim_session_ts] ), MONTH ( Sessions[sim_session_ts] ), DAY ( Sessions[sim_session_ts] ) )
+Intensity = SWITCH ( TRUE (), Sessions[calories_burned] < 911, "Light", Sessions[calories_burned] < 1553, "Moderate", "Intense" )
+
+// --- Measures
+Sessions Count = DISTINCTCOUNT ( Sessions[sim_session_id] )
+Branches Used = DISTINCTCOUNT ( Sessions[sim_branch_id] )
+Units = SUM ( Sessions[sim_quantity] )
+Revenue = SUMX ( Sessions, Sessions[sim_quantity] * Sessions[sim_unit_price] )
+Expenses = SUMX ( Sessions, Sessions[sim_quantity] * Sessions[sim_unit_cost] )
+Profit = [Revenue] - [Expenses]
+Profit Margin = DIVIDE ( [Profit], [Revenue] )
+Average Calories = AVERAGE ( Sessions[calories_burned] )
+Revenue Last Year = CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( Calendar[Date] ) )
+Revenue Growth = DIVIDE ( [Revenue] - [Revenue Last Year], [Revenue Last Year] )
+
+// Colour for the "highlight the maximum" bars: Format > Bars > Colour > fx > Field value
+Max City Colour =
+VAR Best = MAXX ( ALLSELECTED ( Branches[sim_city] ), [Revenue] )
+RETURN IF ( [Revenue] = Best, "#2A7F8E", "#C9D3D8" )
