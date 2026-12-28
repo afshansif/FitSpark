@@ -106,9 +106,12 @@ Stop HDFS with `./setup/hdfs.sh stop` before shutting down.
 
 Run and checked on macOS: setup of HDFS, all notebooks, all streaming modes, the API, the Gradio apps and the web app.
 
-Not run: `setup/install.sh` from start to finish on Ubuntu, the BigQuery loads, `own_data.sql`, the YouTube script against
-the real service, and the Power BI measures. Not included: the lab manual's taxi queries and `orders_udf` exercise, and the
-`.pbix` file. The [step map](docs/STEP_MAP.md) lists every step of the brief.
+Run and checked on a clean Ubuntu 22.04 virtual machine: `setup/install.sh` from start to finish, HDFS, all notebooks,
+the Python tests, the `console`, `store` and `predict` streaming modes, and the API's summary. Not tried on WSL.
+
+The SQL in `bigquery/sql/` was tested locally in DuckDB, not in BigQuery. Not run: the BigQuery loads, the YouTube script
+against the real service, and the Power BI measures. Not included: the lab manual's own taxi queries and `orders_udf`
+exercise, and the `.pbix` file. The [step map](docs/STEP_MAP.md) lists every step of the brief.
 
 ## Credits
 

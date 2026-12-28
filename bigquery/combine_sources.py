@@ -57,6 +57,7 @@ def load(project, cleaned, exploded):
     from google.oauth2 import service_account
     creds = service_account.Credentials.from_service_account_file(os.environ["GOOGLE_APPLICATION_CREDENTIALS"])
     client = bigquery.Client(project=project, credentials=creds, location="US")
+    client.create_dataset("survey", exists_ok=True)
     job = client.load_table_from_dataframe(cleaned, f"{project}.survey.responses",
                                            job_config=bigquery.LoadJobConfig(write_disposition="WRITE_TRUNCATE"))
     job.result()

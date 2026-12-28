@@ -118,3 +118,18 @@ def test_youtube_skips_closed_comments_and_hides_the_key(monkeypatch):
     with pytest.raises(RuntimeError) as e:
         yt.snapshot("@gym")
     assert "SECRET" not in str(e.value)
+
+
+def test_sql_files_are_split_into_queries():
+    run = load("bigquery/run_sql.py")
+    sql = config.ROOT / "bigquery" / "sql"
+    taxi = run.queries((sql / "taxi.sql").read_text(), "my-project", "2018-03")
+    own = run.queries((sql / "own_data.sql").read_text(), "my-project", "2018-03")
+    assert [t.split(".")[0] for t, _ in taxi] == [str(i) for i in range(1, 11)]
+    assert [t.split(".")[0] for t, _ in own] == ["A", "B", "C"]
+    for _, q in taxi + own:
+        assert q.startswith(("SELECT", "WITH")) and ";" not in q
+        assert "PROJECT_ID" not in q and "MONTH_START" not in q
+    assert "'2018-03-01'" in taxi[0][1]
+    with pytest.raises(ValueError):
+        run.queries("", "bad`name", "2018-03")
