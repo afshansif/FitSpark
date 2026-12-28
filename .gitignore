@@ -18,3 +18,5 @@ dataset/*.xlsx
 *service_account*.json
 *credentials*.json
 keys/
+.vercel
+.env*

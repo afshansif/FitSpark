@@ -85,7 +85,8 @@ python streaming/stream.py window --output update             # also: console, s
 ```
 
 **Business dashboard:** `python scripts/build_dashboard.py`, then open `data/dashboard.html`. It has filters, a map and a
-forecast, and needs no server. With `--public` it writes `site/index.html`, which holds totals only and is the page Vercel publishes.
+forecast, and needs no server. With `--public` it writes `site/index.html`, which holds totals only and is the page Vercel publishes at
+https://fitspark-nine.vercel.app after every push to `main`.
 
 ![Business dashboard](docs/dashboard.png)
 
