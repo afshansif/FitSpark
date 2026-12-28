@@ -15,10 +15,10 @@ personal account, Windows, or the instructor. Nothing in this repository replace
 | 2.1 to 2.7 Analysis and SQL | `notebooks/03_analysis_sql.ipynb` | Code. You: hand calculations |
 | 2.8, 2.9 Text case study | `notebooks/04_text_case_study.ipynb` | Code |
 | 2.10 Save and debug | `notebooks/03_analysis_sql.ipynb` | Saving is done. `orders_udf` is in the lab manual: **not done** |
-| 3.1, 3.2 Cloud project | | You: Google account |
-| 3.3, 3.4 Load and read back | `bigquery/etl.py` | Table building is tested. The cloud calls have **not been run** |
-| 3.5 to 3.7 Combine and explode | `bigquery/combine_sources.py` | Tested on the local files. The cloud load has **not been run** |
-| 3.8 to 3.10 Taxi queries | `bigquery/run_sql.py`, `bigquery/sql/` | Own queries, tested locally in DuckDB, **not run** in BigQuery. The lab manual's queries 1 to 10: **not done** |
+| 3.1, 3.2 Cloud project | | Project and service account exist. You: screenshots, CSV upload, public dataset |
+| 3.3, 3.4 Load and read back | `bigquery/etl.py` | Run in BigQuery from the local sample. You: the Google Sheet and its version history |
+| 3.5 to 3.7 Combine and explode | `bigquery/combine_sources.py` | Run in BigQuery from the two local files. You: use the Google Sheets links |
+| 3.8 to 3.10 Taxi queries | `bigquery/run_sql.py`, `bigquery/sql/` | Own queries, run in BigQuery for January 2018. The lab manual's queries 1 to 10: **not done** |
 | 4.1 to 4.4 Regression | `notebooks/05_regression.ipynb` | Code |
 | 4.5 to 4.7 Classification | `notebooks/06_classification.ipynb` | Code |
 | 4.8 Gradio | `apps/gradio_app.py` | Code. You: test by a classmate |

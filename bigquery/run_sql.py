@@ -46,7 +46,11 @@ def main():
         job = client.query(query, job_config=config)
         print(f"\n== {title}")
         if not args.estimate:
-            print(job.to_dataframe(create_bqstorage_client=False).to_string(index=False, max_rows=40))
+            table = job.to_dataframe(create_bqstorage_client=False)
+            for f in job.result().schema:  # BigQuery's exact decimals print badly
+                if f.field_type == "NUMERIC":
+                    table[f.name] = table[f.name].astype(float)
+            print(table.to_string(index=False, max_rows=40))
             print("job ID:", job.job_id)
         print(f"data read: {job.total_bytes_processed / 1e9:.2f} GB")
 
