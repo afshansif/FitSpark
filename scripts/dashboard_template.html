@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FitSpark business dashboard</title>
+<style>
+:root { color-scheme: light; --page:#f5f6f7; --surface:#fff; --ink:#191919; --muted:#666; --line:#e4e6e8; --quiet:#c3c9ce;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --heat:37,125,224; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page:#101112; --surface:#191919; --ink:#efefef; --muted:#9c9c9c;
+  --line:#303234; --quiet:#4d5256; --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --heat:51,140,237; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:14px/1.45 system-ui, sans-serif; }
+main { max-width:1200px; margin:auto; padding:24px 16px 48px; }
+h1 { font-size:24px; margin:0; } h2 { font-size:16px; margin:0; } p { margin:2px 0 0; color:var(--muted); }
+nav, .filters { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; align-items:end; }
+button, select { font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--quiet); border-radius:6px; padding:7px 12px; }
+button { cursor:pointer; } nav button[aria-current=page] { background:var(--s1); border-color:var(--s1); color:#fff; font-weight:600; }
+button:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline:2px solid var(--s1); outline-offset:2px; }
+label { display:grid; gap:2px; font-size:12px; color:var(--muted); }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:16px 0; }
+.tile, .card { background:var(--surface); border-radius:10px; padding:16px; min-width:0; }
+.tile b { display:block; font-size:22px; font-weight:600; } .tile span { color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr)); gap:12px; }
+.wide { grid-column:1/-1; } svg { display:block; width:100%; height:auto; margin-top:12px; overflow:visible; }
+text { fill:var(--muted); font-size:12px; } text.v { fill:var(--ink); } .hit { fill:transparent; }
+[data-tip]:hover, [data-tip]:focus { filter:brightness(1.12); }
+.legend { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:8px; font-size:12px; color:var(--muted); }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; }
+.scroll { overflow-x:auto; } table { border-collapse:collapse; width:100%; margin-top:8px; font-variant-numeric:tabular-nums; }
+th, td { text-align:right; padding:6px 8px; border-bottom:1px solid var(--line); white-space:nowrap; } th:first-child, td:first-child { text-align:left; }
+th { color:var(--muted); font-weight:500; } td.heat { text-align:center; }
+#tip { position:fixed; pointer-events:none; background:var(--ink); color:var(--surface); padding:6px 9px; border-radius:6px; font-size:12px; white-space:pre-line; display:none; z-index:9; }
+</style>
+</head>
+<body>
+<main>
+  <h1>FitSpark business dashboard</h1>
+  <p>Dates, cities, prices, costs, channels and plans are simulated. Amounts are in PKR.</p>
+  <nav id="nav" aria-label="Pages"></nav>
+  <div class="filters" id="filters"></div>
+  <div class="tiles" id="tiles" aria-live="polite"></div>
+  <div class="grid" id="page"></div>
+</main>
+<div id="tip" role="status"></div>
+<script>
+const D = /*DATA*/null, L = D.lists, C = {month:0, city:1, type:2, channel:3, plan:4, exercise:5, units:6, revenue:7, expense:8};
+const years = [...new Set(L.month.map(m => m.slice(0, 4)))], $ = id => document.getElementById(id);
+const state = {page:'Overview', year:'', city:'', type:'', channel:'', plan:''};
+const full = n => Math.round(n).toLocaleString('en');
+const short = n => Math.abs(n) >= 999500 ? (n/1e6).toFixed(1)+'M' : Math.abs(n) >= 1e4 ? Math.round(n/1e3)+'K' : full(n);
+const S = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)'];
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function el(tag, attrs = {}, text) {
+  const svg = ['svg','rect','text','line','path','circle','g'].includes(tag);
+  const e = svg ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+const tipped = (e, tip) => { e.setAttribute('data-tip', tip); e.setAttribute('tabindex', 0); e.setAttribute('role', 'img'); e.setAttribute('aria-label', tip); return e; };
+function showTip(e, x, y) {
+  const t = $('tip'); t.textContent = e.dataset.tip; t.style.display = 'block';
+  t.style.left = Math.min(x + 12, innerWidth - t.offsetWidth - 8) + 'px'; t.style.top = Math.max(8, y - t.offsetHeight - 10) + 'px';
+}
+document.addEventListener('pointermove', ev => { const e = ev.target.closest?.('[data-tip]'); e ? showTip(e, ev.clientX, ev.clientY) : $('tip').style.display = 'none'; });
+document.addEventListener('focusin', ev => { if (ev.target.dataset.tip) { const r = ev.target.getBoundingClientRect(); showTip(ev.target, r.x, r.y); } else $('tip').style.display = 'none'; });
+
+function group(rows, key) {
+  const out = L[key].map(name => ({name, sessions:0, units:0, revenue:0, expense:0, profit:0}));
+  for (const r of rows) { const o = out[r[C[key]]]; o.sessions++; o.units += r[6]; o.revenue += r[7]; o.expense += r[8]; o.profit += r[7] - r[8]; }
+  return out;
+}
+const used = g => g.filter(o => o.sessions);
+const tip = o => `${o.name}\nRevenue ${full(o.revenue)}\nProfit ${full(o.profit)}\nSessions ${full(o.sessions)}`;
+
+function card(title, note, body, wide) {
+  const c = el('section', {class: 'card' + (wide ? ' wide' : '')});
+  c.append(el('h2', {}, title), el('p', {}, note), ...[body].flat()); $('page').append(c);
+}
+function legend(names, colors) {
+  const l = el('div', {class:'legend'});
+  names.forEach((n, i) => { const s = el('span'), k = el('i'); k.style.background = colors[i]; s.append(k, n); l.append(s); });
+  return l;
+}
+function bars(items, field, highlight) {
+  const W = 520, H = 28, left = 150, max = Math.max(...items.map(o => o[field]), 1), svg = el('svg', {viewBox:`0 0 ${W} ${items.length * H}`});
+  items.forEach((o, i) => {
+    const w = Math.max(2, o[field] / max * (W - left - 60)), y = i * H + 6;
+    svg.append(el('text', {x:left - 8, y:y + 12, 'text-anchor':'end'}, o.name),
+      tipped(el('path', {d:`M${left} ${y}h${Math.max(0, w-4)}q4 0 4 4v8q0 4 -4 4h${-Math.max(0, w-4)}z`, fill: !highlight || o[field] === max ? S[0] : 'var(--quiet)'}), tip(o)),
+      el('text', {x:left + w + 6, y:y + 12, class:'v'}, short(o[field])));
+  });
+  return svg;
+}
+function ticks(max) {
+  const raw = max / 4, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].find(k => k * p >= raw) * p;
+  return Array.from({length: Math.ceil(max / step) + 1}, (_, i) => i * step);
+}
+function trend(rows) {
+  const g = group(rows, 'month').filter(o => !state.year || o.name.startsWith(state.year)), n = g.length;
+  // Forecast: a straight line through the months, times how each calendar month usually compares with that line.
+  let next = [];
+  if (n >= 24) {
+    const mx = (n - 1) / 2, my = g.reduce((a, o) => a + o.revenue, 0) / n;
+    const slope = g.reduce((a, o, i) => a + (i - mx) * (o.revenue - my), 0) / g.reduce((a, o, i) => a + (i - mx) ** 2, 0);
+    const line = i => my + slope * (i - mx);
+    next = Array.from({length:6}, (_, k) => {
+      const i = n + k, same = g.map((o, j) => j % 12 === i % 12 ? o.revenue / line(j) : null).filter(v => v !== null);
+      return {name:`${+g[0].name.slice(0, 4) + Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}`, revenue: Math.max(0, line(i) * same.reduce((a, b) => a + b, 0) / same.length)};
+    });
+  }
+  const W = 1100, H = 300, l = 50, r = 90, b = 26, total = n + next.length;
+  const t = ticks(Math.max(...g.map(o => o.revenue), ...next.map(o => o.revenue), 1)), top = t.at(-1);
+  const x = i => l + i * (W - l - r) / (total - 1), y = v => 10 + (H - b - 10) * (1 - v / top), svg = el('svg', {viewBox:`0 0 ${W} ${H}`});
+  t.forEach(v => svg.append(el('line', {x1:l, x2:W - r, y1:y(v), y2:y(v), stroke:'var(--line)'}), el('text', {x:l - 8, y:y(v) + 4, 'text-anchor':'end'}, short(v))));
+  [...g, ...next].forEach((o, i) => { if (i % (total > 12 ? 6 : 1) === 0) svg.append(el('text', {x:x(i), y:H - 6, 'text-anchor':'middle'}, o.name)); });
+  [['revenue', 'Revenue'], ['expense', 'Expenses'], ['profit', 'Profit']].forEach(([f, name], k) => {
+    svg.append(el('path', {d:'M' + g.map((o, i) => `${x(i)} ${y(o[f])}`).join('L'), fill:'none', stroke:S[k], 'stroke-width':2, 'stroke-linejoin':'round'}));
+  });
+  if (next.length) svg.append(el('path', {d:'M' + [g.at(-1), ...next].map((o, i) => `${x(n - 1 + i)} ${y(o.revenue)}`).join('L'), fill:'none', stroke:S[0], 'stroke-width':2, 'stroke-dasharray':'6 4'}),
+    el('text', {x:x(total - 1) + 8, y:y(next.at(-1).revenue) + 4, class:'v'}, 'Forecast'));
+  const w = (W - l - r) / (total - 1);
+  g.forEach((o, i) => svg.append(tipped(el('rect', {class:'hit', x:x(i) - w / 2, y:0, width:w, height:H - b}), `${o.name}\nRevenue ${full(o.revenue)}\nExpenses ${full(o.expense)}\nProfit ${full(o.profit)}`)));
+  next.forEach((o, i) => svg.append(tipped(el('rect', {class:'hit', x:x(n + i) - w / 2, y:0, width:w, height:H - b}), `${o.name}\nForecast revenue ${full(o.revenue)}`)));
+  const note = next.length ? 'Dashed: a simple forecast from the trend and the usual level of each month' : 'Choose all years to see the forecast';
+  card('Revenue, expenses and profit by month', note, [legend(['Revenue', 'Expenses', 'Profit'], S), svg], true);
+}
+function stacked(rows) {
+  const W = 520, H = 280, l = 44, b = 24, sums = L.type.map((_, i) => L.channel.map((_, j) => rows.reduce((a, r) => a + (r[2] === i && r[3] === j ? 1 : 0), 0)));
+  const t = ticks(Math.max(...sums.map(s => s.reduce((a, v) => a + v, 0)), 1)), h = v => v / t.at(-1) * (H - b - 10), svg = el('svg', {viewBox:`0 0 ${W} ${H}`});
+  t.forEach(v => svg.append(el('line', {x1:l, x2:W, y1:H - b - h(v), y2:H - b - h(v), stroke:'var(--line)'}), el('text', {x:l - 6, y:H - b - h(v) + 4, 'text-anchor':'end'}, short(v))));
+  sums.forEach((s, i) => { let y = H - b; const cx = l + (i + .5) * (W - l) / sums.length;
+    s.forEach((v, j) => { if (v) { y -= h(v); svg.append(tipped(el('rect', {x:cx - 12, y:y + 1, width:24, height:Math.max(1, h(v) - 2), fill:S[j]}), `${L.type[i]}, ${L.channel[j]}\n${full(v)} sessions`)); } });
+    svg.append(el('text', {x:cx, y:H - 6, 'text-anchor':'middle'}, L.type[i])); });
+  card('Sessions by workout type and booking channel', 'Number of sessions', [legend(L.channel, S), svg]);
+}
+function pie(rows) {
+  const g = used(group(rows, 'plan')), total = g.reduce((a, o) => a + o.revenue, 0), svg = el('svg', {viewBox:'0 0 520 230'}); let a = -Math.PI / 2;
+  g.forEach(o => { const f = o.revenue / total, e = a + Math.min(f, .9999) * 2 * Math.PI, p = (r, t) => `${260 + r * Math.cos(t)} ${115 + r * Math.sin(t)}`, m = (a + e) / 2;
+    svg.append(tipped(el('path', {d:`M${p(100, a)}A100 100 0 ${f > .5 ? 1 : 0} 1 ${p(100, e)}L${p(58, e)}A58 58 0 ${f > .5 ? 1 : 0} 0 ${p(58, a)}Z`, fill:S[L.plan.indexOf(o.name)], stroke:'var(--surface)', 'stroke-width':2}), tip(o)),
+      el('text', {x:260 + 112 * Math.cos(m), y:119 + 112 * Math.sin(m), 'text-anchor':Math.cos(m) < 0 ? 'end' : 'start', class:'v'}, `${o.name} ${Math.round(f * 100)}%`)); a = e; });
+  card('Revenue by plan', 'Share of the total', svg);
+}
+function map(rows) {
+  const g = group(rows, 'city'), W = 520, H = 330, max = Math.max(...g.map(o => o.profit), 1), svg = el('svg', {viewBox:`0 0 ${W} ${H}`});
+  const x = lon => 50 + (lon - 66) / 9 * 400, y = lat => 30 + (35 - lat) / 11 * 290;
+  g.forEach((o, i) => { if (!o.sessions) return; const [lat, lon] = D.places[i], r = 5 + 19 * Math.sqrt(Math.max(0, o.profit) / max);
+    const west = D.places.some(([a, b], j) => j !== i && g[j].sessions && b > lon && x(b) - x(lon) < 130 && Math.abs(y(a) - y(lat)) < 24);  // a neighbour is close on the right
+    svg.append(tipped(el('circle', {cx:x(lon), cy:y(lat), r, fill:S[0], 'fill-opacity':.75, stroke:'var(--surface)', 'stroke-width':2}), tip(o)),
+      el('text', {x:x(lon) + (west ? -r - 4 : r + 4), y:y(lat) + 4, 'text-anchor':west ? 'end' : 'start', class:'v'}, `${o.name} ${short(o.profit)}`)); });
+  card('Profit by location', 'Circles are placed by latitude and longitude; a larger circle means more profit', svg);
+}
+function table(title, note, head, rows, wide) {
+  const t = el('table'), h = el('tr'); head.forEach(x => h.append(el('th', {scope:'col'}, x))); t.append(h);
+  rows.forEach(r => { const tr = el('tr'); r.forEach(v => tr.append(v instanceof Node ? v : el('td', {}, v))); t.append(tr); });
+  const s = el('div', {class:'scroll', tabindex:0}); s.append(t); card(title, note, s, wide);
+}
+const detail = o => [o.name, full(o.sessions), full(o.units), full(o.revenue), full(o.expense), full(o.profit), (100 * o.profit / o.revenue).toFixed(1) + '%'];
+const HEAD = ['Sessions', 'Units', 'Revenue', 'Expenses', 'Profit', 'Margin'], by = f => (a, b) => b[f] - a[f];
+
+const PAGES = {
+  Overview(r) { card('Revenue by city', 'The highest city is highlighted', bars(used(group(r, 'city')).sort(by('revenue')), 'revenue', true)); map(r); },
+  Trends(r) {
+    trend(r);
+    const y = years.map((name, i) => { const s = r.filter(q => L.month[q[0]].startsWith(name)), rev = s.reduce((a, q) => a + q[7], 0), exp = s.reduce((a, q) => a + q[8], 0);
+      return {name, sessions:s.length, units:s.reduce((a, q) => a + q[6], 0), revenue:rev, expense:exp, profit:rev - exp}; }).filter(o => o.sessions);
+    table('By year', 'Expenses are units × unit cost', ['Year', ...HEAD], y.map(detail), true);
+    const n = L.type.map(() => Array(12).fill(0)); r.forEach(q => n[q[2]][+L.month[q[0]].slice(5) - 1]++);
+    const max = Math.max(...n.flat(), 1);
+    table('Busy months', 'Sessions by workout type and calendar month; a stronger colour means more', ['Workout', ...MON], L.type.map((t, i) => [t, ...n[i].map(v => { const d = el('td', {class:'heat'}, full(v)); d.style.background = `rgba(var(--heat),${(.6 * v / max).toFixed(2)})`; return d; })]), true);
+  },
+  Products(r) {
+    const e = used(group(r, 'exercise')).sort(by('revenue'));
+    card('Top 5 exercises', 'By revenue', bars(e.slice(0, 5), 'revenue')); card('Bottom 5 exercises', 'By revenue', bars(e.slice(-5).reverse(), 'revenue')); stacked(r); pie(r);
+  },
+  Details(r) {
+    table('By city', 'Sorted by revenue', ['City', ...HEAD], used(group(r, 'city')).sort(by('revenue')).map(detail), true);
+    table('By exercise', 'Sorted by revenue', ['Exercise', ...HEAD], used(group(r, 'exercise')).sort(by('revenue')).map(detail), true);
+  }
+};
+function render() {
+  const pick = ['city', 'type', 'channel', 'plan'].filter(k => state[k] !== '').map(k => [C[k], +state[k]]);
+  const rows = D.rows.filter(r => pick.every(([c, v]) => r[c] === v) && (!state.year || L.month[r[0]].startsWith(state.year)));
+  document.querySelectorAll('#nav button').forEach(b => b.textContent === state.page ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  const sum = c => rows.reduce((a, r) => a + r[c], 0), rev = sum(7), exp = sum(8);
+  $('tiles').replaceChildren(...[['Revenue', short(rev)], ['Expenses', short(exp)], ['Profit', short(rev - exp)], ['Profit margin', rows.length ? (100 * (rev - exp) / rev).toFixed(1) + '%' : '–'], ['Units', full(sum(6))], ['Sessions', full(rows.length)]]
+    .map(([k, v]) => { const t = el('div', {class:'tile'}); t.append(el('span', {}, k), el('b', {}, v)); return t; }));
+  $('page').replaceChildren();
+  rows.length ? PAGES[state.page](rows) : card('No sessions', 'No session matches these filters. Clear a filter to see results.', []);
+}
+Object.keys(PAGES).forEach(p => { const b = el('button', {type:'button'}, p); b.onclick = () => { state.page = p; render(); }; $('nav').append(b); });
+[['year', 'Year', years], ['city', 'City', L.city], ['type', 'Workout', L.type], ['channel', 'Channel', L.channel], ['plan', 'Plan', L.plan]].forEach(([k, name, list]) => {
+  const l = el('label', {}, name), s = el('select', {id:'f-' + k}); s.append(el('option', {value:''}, 'All'));
+  list.forEach((v, i) => s.append(el('option', {value: k === 'year' ? v : i}, v))); s.onchange = () => { state[k] = s.value; render(); }; l.append(s); $('filters').append(l);
+});
+const clear = el('button', {type:'button', id:'clear'}, 'Clear filters');
+clear.onclick = () => { document.querySelectorAll('#filters select').forEach(s => s.value = ''); ['year', 'city', 'type', 'channel', 'plan'].forEach(k => state[k] = ''); render(); };
+$('filters').append(clear); render();
+</script>
+</body>
+</html>

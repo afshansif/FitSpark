@@ -14,10 +14,10 @@ personal account, Windows, or the instructor. Nothing in this repository replace
 | 1.10 to 1.13 PySpark | `notebooks/02_pyspark_basics.ipynb` | Code |
 | 2.1 to 2.7 Analysis and SQL | `notebooks/03_analysis_sql.ipynb` | Code. You: hand calculations |
 | 2.8, 2.9 Text case study | `notebooks/04_text_case_study.ipynb` | Code |
-| 2.10 Save and debug | `notebooks/03_analysis_sql.ipynb` | Saving is done. `orders_udf` is in the lab manual: **not done** |
+| 2.10 Save and debug | `notebooks/03_analysis_sql.ipynb` | Code. The failing UDF is our own exercise, **not** the lab manual's `orders_udf` |
 | 3.1, 3.2 Cloud project | | Project and service account exist. You: screenshots, CSV upload, public dataset |
-| 3.3, 3.4 Load and read back | `bigquery/etl.py` | Run in BigQuery from the local sample. You: the Google Sheet and its version history |
-| 3.5 to 3.7 Combine and explode | `bigquery/combine_sources.py` | Run in BigQuery from the two local files. You: use the Google Sheets links |
+| 3.3, 3.4 Load and read back | `bigquery/etl.py` | Run in BigQuery, also with one changed record. **Different source:** local CSV files instead of a Google Sheet, so there is no version history |
+| 3.5 to 3.7 Combine and explode | `bigquery/combine_sources.py` | Run in BigQuery. **Different source:** two local CSV files instead of Google Sheets |
 | 3.8 to 3.10 Taxi queries | `bigquery/run_sql.py`, `bigquery/sql/` | Own queries, run in BigQuery for January 2018. The lab manual's queries 1 to 10: **not done** |
 | 4.1 to 4.4 Regression | `notebooks/05_regression.ipynb` | Code |
 | 4.5 to 4.7 Classification | `notebooks/06_classification.ipynb` | Code |
@@ -25,9 +25,10 @@ personal account, Windows, or the instructor. Nothing in this repository replace
 | 5.1 to 5.5 Streaming | `streaming/` | Code |
 | 6.1 to 6.4 Quality and privacy | `notebooks/07_quality_privacy.ipynb` | Code |
 | 6.5 Access | `scripts/hdfs_access_test.sh` | Code |
-| 7.1 to 7.6 Power BI | `powerbi/`, `scripts/export_powerbi.py` | Source files are made. DAX has **not been run**. You: the `.pbix` file, on Windows |
-| 7.7 YouTube | `live_data/youtube_snapshot.py` | Tested with fake replies only. You: API key and dated snapshots |
-| 7.8 Sentiment | `live_data/youtube_snapshot.py` (labels) | You: dashboard and 20 hand-labelled comments |
+| 7.1 to 7.5 Dashboard | `scripts/build_dashboard.py` | Code. **Different tool:** a browser dashboard instead of Power BI. No waterfall, funnel, gauge or treemap. The Power BI sources and DAX in `powerbi/` have **not been run**; the `.pbix` is **not done** |
+| 7.6 Live sheet | | **Not done** |
+| 7.7 YouTube | `live_data/youtube_feed.py` | Code, run on real data without a key. **No comments**, only videos and their figures. `youtube_snapshot.py` gets comments, but needs a key and has only been tested with fake replies |
+| 7.8 Sentiment | `notebooks/08_live_youtube.ipynb` | Code, on video titles. You: 20 comments labelled by hand |
 | 8.1 to 8.5 Report and defence | | You: report, drawings, poster, slides, recordings, viva |
 
 Extra, not in the brief: the Flutter web app in `webapp/`, served by `apps/api.py`.

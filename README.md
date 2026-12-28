@@ -64,7 +64,7 @@ source setup/env.sh                # in every new terminal
 ./scripts/fetch_dataset.sh         # download and verify the dataset
 python -m fitspark.enrich          # write data/sessions.csv, branches.csv and plans.csv
 ./scripts/load_hdfs.sh             # copy them to HDFS
-jupyter notebook notebooks/        # run 01 to 07 in order; 05 and 06 save the models
+jupyter notebook notebooks/        # run 01 to 07 in order; 05 and 06 save the models. 08 needs a YouTube snapshot
 ```
 
 **Web app** (needs the models from notebooks 05 and 06, and [Flutter](https://docs.flutter.dev/get-started/install);
@@ -83,6 +83,13 @@ python apps/api.py                 # open http://127.0.0.1:8000
 python streaming/split_stream.py && ./streaming/feed.sh 3     # one file every 3 seconds
 python streaming/stream.py window --output update             # also: console, store, predict
 ```
+
+**Business dashboard:** `python scripts/build_dashboard.py`, then open `data/dashboard.html`. It has filters, a map and a
+forecast, and needs no server.
+
+![Business dashboard](docs/dashboard.png)
+
+**Live YouTube data:** `python live_data/youtube_feed.py` saves a dated snapshot, no key needed; notebook 08 analyses it.
 
 **Tests:** `python -m pytest` and `cd webapp && flutter test`.
 
@@ -106,14 +113,17 @@ Stop HDFS with `./setup/hdfs.sh stop` before shutting down.
 
 Run and checked on macOS: setup of HDFS, all notebooks, all streaming modes, the API, the Gradio apps and the web app.
 
-Run and checked on a clean Ubuntu 22.04 virtual machine: `setup/install.sh` from start to finish, HDFS, all notebooks,
+Run and checked on a clean Ubuntu 22.04 virtual machine: `setup/install.sh` from start to finish, HDFS, notebooks 01 to 07
+(before the failing-UDF exercise was added to 03),
 the Python tests, the `console`, `store` and `predict` streaming modes, and the API's summary. Not tried on WSL.
 
 Run in BigQuery (free sandbox): both loads, all three ways of reading back, and every query in `bigquery/sql/`. Loading
-twice left the row counts unchanged. The loads used the local sample files, not Google Sheets.
+twice adds no duplicates, and one changed record arrives correctly.
 
-Not run: the YouTube script against the real service, and the Power BI measures. Not included: the lab manual's own taxi queries and `orders_udf`
-exercise, and the `.pbix` file. The [step map](docs/STEP_MAP.md) lists every step of the brief.
+Some steps of the brief are done with other means: local CSV files instead of Google Sheets, a browser dashboard instead of
+Power BI, YouTube video titles instead of comments, and our own taxi queries and failing-UDF exercise instead of the lab
+manual's. Not run: `youtube_snapshot.py` against the real service, and the Power BI measures. The
+[step map](docs/STEP_MAP.md) lists every step and its status.
 
 ## Credits
 

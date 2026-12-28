@@ -133,3 +133,27 @@ def test_sql_files_are_split_into_queries():
     assert "'2018-03-01'" in taxi[0][1]
     with pytest.raises(ValueError):
         run.queries("", "bad`name", "2018-03")
+
+
+def test_youtube_feed_is_read_without_a_key():
+    feed = load("live_data/youtube_feed.py")
+    video = """<entry><yt:videoId>{}</yt:videoId><title>{}</title><published>2026-01-01T00:00:00+00:00</published>
+      <media:group><media:community>{}</media:community></media:group></entry>"""
+    numbers = '<media:starRating count="5"/><media:statistics views="100"/>'
+    t = feed.parse("""<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/"
+      xmlns="http://www.w3.org/2005/Atom"><title>Gym</title>""" + video.format("a1", "Great workout", numbers)
+                   + video.format("b2", "Leg day", "") + "</feed>")
+    assert t.video_id.tolist() == ["a1", "b2"] and set(t.channel) == {"Gym"}
+    assert t.views[0] == 100 and t.likes[0] == 5 and pd.isna(t.views[1])
+    assert t.sentiment.tolist() == ["Positive", "Neutral"]
+
+
+def test_dashboard_rows_keep_the_totals(sessions, tmp_path, monkeypatch):
+    from fitspark import cleaning
+    dash, clean = load("scripts/build_dashboard.py"), cleaning.clean_pandas(sessions)
+    p = dash.payload(clean)
+    assert len(p["rows"]) == len(clean) and len(p["places"]) == len(p["lists"]["city"])
+    assert sum(r[7] for r in p["rows"]) == clean.sim_revenue.sum()
+    first = p["rows"][0]
+    assert p["lists"]["city"][first[1]] == clean.sim_city.iloc[0]
+    assert p["lists"]["exercise"][first[5]] == clean.name_of_exercise.iloc[0]
