@@ -44,7 +44,7 @@ th { color:var(--muted); font-weight:500; } td.heat { text-align:center; }
 </main>
 <div id="tip" role="status"></div>
 <script>
-const D = /*DATA*/null, L = D.lists, C = {month:0, city:1, type:2, channel:3, plan:4, exercise:5, units:6, revenue:7, expense:8};
+const D = /*DATA*/null, L = D.lists, C = {month:0, city:1, type:2, channel:3, plan:4, exercise:5, units:6, revenue:7, expense:8, sessions:9};
 const years = [...new Set(L.month.map(m => m.slice(0, 4)))], $ = id => document.getElementById(id);
 const state = {page:'Overview', year:'', city:'', type:'', channel:'', plan:''};
 const full = n => Math.round(n).toLocaleString('en');
@@ -69,7 +69,7 @@ document.addEventListener('focusin', ev => { if (ev.target.dataset.tip) { const 
 
 function group(rows, key) {
   const out = L[key].map(name => ({name, sessions:0, units:0, revenue:0, expense:0, profit:0}));
-  for (const r of rows) { const o = out[r[C[key]]]; o.sessions++; o.units += r[6]; o.revenue += r[7]; o.expense += r[8]; o.profit += r[7] - r[8]; }
+  for (const r of rows) { const o = out[r[C[key]]]; o.sessions += r[9]; o.units += r[6]; o.revenue += r[7]; o.expense += r[8]; o.profit += r[7] - r[8]; }
   return out;
 }
 const used = g => g.filter(o => o.sessions);
@@ -128,7 +128,7 @@ function trend(rows) {
   card('Revenue, expenses and profit by month', note, [legend(['Revenue', 'Expenses', 'Profit'], S), svg], true);
 }
 function stacked(rows) {
-  const W = 520, H = 280, l = 44, b = 24, sums = L.type.map((_, i) => L.channel.map((_, j) => rows.reduce((a, r) => a + (r[2] === i && r[3] === j ? 1 : 0), 0)));
+  const W = 520, H = 280, l = 44, b = 24, sums = L.type.map((_, i) => L.channel.map((_, j) => rows.reduce((a, r) => a + (r[2] === i && r[3] === j ? r[9] : 0), 0)));
   const t = ticks(Math.max(...sums.map(s => s.reduce((a, v) => a + v, 0)), 1)), h = v => v / t.at(-1) * (H - b - 10), svg = el('svg', {viewBox:`0 0 ${W} ${H}`});
   t.forEach(v => svg.append(el('line', {x1:l, x2:W, y1:H - b - h(v), y2:H - b - h(v), stroke:'var(--line)'}), el('text', {x:l - 6, y:H - b - h(v) + 4, 'text-anchor':'end'}, short(v))));
   sums.forEach((s, i) => { let y = H - b; const cx = l + (i + .5) * (W - l) / sums.length;
@@ -160,38 +160,40 @@ function table(title, note, head, rows, wide) {
 const detail = o => [o.name, full(o.sessions), full(o.units), full(o.revenue), full(o.expense), full(o.profit), (100 * o.profit / o.revenue).toFixed(1) + '%'];
 const HEAD = ['Sessions', 'Units', 'Revenue', 'Expenses', 'Profit', 'Margin'], by = f => (a, b) => b[f] - a[f];
 
+// In the public version exercises are not split by city, so the city filter cannot apply to them.
+const cityNote = () => state.city !== '' && D.exercise[0][1] === -1 ? ', all cities' : '';
 const PAGES = {
   Overview(r) { card('Revenue by city', 'The highest city is highlighted', bars(used(group(r, 'city')).sort(by('revenue')), 'revenue', true)); map(r); },
   Trends(r) {
     trend(r);
     const y = years.map((name, i) => { const s = r.filter(q => L.month[q[0]].startsWith(name)), rev = s.reduce((a, q) => a + q[7], 0), exp = s.reduce((a, q) => a + q[8], 0);
-      return {name, sessions:s.length, units:s.reduce((a, q) => a + q[6], 0), revenue:rev, expense:exp, profit:rev - exp}; }).filter(o => o.sessions);
+      return {name, sessions:s.reduce((a, q) => a + q[9], 0), units:s.reduce((a, q) => a + q[6], 0), revenue:rev, expense:exp, profit:rev - exp}; }).filter(o => o.sessions);
     table('By year', 'Expenses are units × unit cost', ['Year', ...HEAD], y.map(detail), true);
-    const n = L.type.map(() => Array(12).fill(0)); r.forEach(q => n[q[2]][+L.month[q[0]].slice(5) - 1]++);
+    const n = L.type.map(() => Array(12).fill(0)); r.forEach(q => n[q[2]][+L.month[q[0]].slice(5) - 1] += q[9]);
     const max = Math.max(...n.flat(), 1);
     table('Busy months', 'Sessions by workout type and calendar month; a stronger colour means more', ['Workout', ...MON], L.type.map((t, i) => [t, ...n[i].map(v => { const d = el('td', {class:'heat'}, full(v)); d.style.background = `rgba(var(--heat),${(.6 * v / max).toFixed(2)})`; return d; })]), true);
   },
-  Products(r) {
-    const e = used(group(r, 'exercise')).sort(by('revenue'));
-    card('Top 5 exercises', 'By revenue', bars(e.slice(0, 5), 'revenue')); card('Bottom 5 exercises', 'By revenue', bars(e.slice(-5).reverse(), 'revenue')); stacked(r); pie(r);
+  Products(r, mix, ex) {
+    const e = used(group(ex, 'exercise')).sort(by('revenue'));
+    card('Top 5 exercises', 'By revenue' + cityNote(), bars(e.slice(0, 5), 'revenue')); card('Bottom 5 exercises', 'By revenue' + cityNote(), bars(e.slice(-5).reverse(), 'revenue')); stacked(mix); pie(mix);
   },
-  Details(r) {
+  Details(r, mix, ex) {
     table('By city', 'Sorted by revenue', ['City', ...HEAD], used(group(r, 'city')).sort(by('revenue')).map(detail), true);
-    table('By exercise', 'Sorted by revenue', ['Exercise', ...HEAD], used(group(r, 'exercise')).sort(by('revenue')).map(detail), true);
+    table('By exercise', 'Sorted by revenue' + cityNote(), ['Exercise', ...HEAD], used(group(ex, 'exercise')).sort(by('revenue')).map(detail), true);
   }
 };
 function render() {
   const pick = ['city', 'type', 'channel', 'plan'].filter(k => state[k] !== '').map(k => [C[k], +state[k]]);
-  const rows = D.rows.filter(r => pick.every(([c, v]) => r[c] === v) && (!state.year || L.month[r[0]].startsWith(state.year)));
+  const [rows, mix, ex] = [D.time, D.mix, D.exercise].map(t => t.filter(r => pick.every(([c, v]) => r[c] === v || r[c] === -1) && (!state.year || L.month[r[0]].startsWith(state.year))));
   document.querySelectorAll('#nav button').forEach(b => b.textContent === state.page ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   const sum = c => rows.reduce((a, r) => a + r[c], 0), rev = sum(7), exp = sum(8);
-  $('tiles').replaceChildren(...[['Revenue', short(rev)], ['Expenses', short(exp)], ['Profit', short(rev - exp)], ['Profit margin', rows.length ? (100 * (rev - exp) / rev).toFixed(1) + '%' : '–'], ['Units', full(sum(6))], ['Sessions', full(rows.length)]]
+  $('tiles').replaceChildren(...[['Revenue', short(rev)], ['Expenses', short(exp)], ['Profit', short(rev - exp)], ['Profit margin', rows.length ? (100 * (rev - exp) / rev).toFixed(1) + '%' : '–'], ['Units', full(sum(6))], ['Sessions', full(sum(9))]]
     .map(([k, v]) => { const t = el('div', {class:'tile'}); t.append(el('span', {}, k), el('b', {}, v)); return t; }));
   $('page').replaceChildren();
-  rows.length ? PAGES[state.page](rows) : card('No sessions', 'No session matches these filters. Clear a filter to see results.', []);
+  rows.length ? PAGES[state.page](rows, mix, ex) : card('No sessions', 'No session matches these filters. Clear a filter to see results.', []);
 }
 Object.keys(PAGES).forEach(p => { const b = el('button', {type:'button'}, p); b.onclick = () => { state.page = p; render(); }; $('nav').append(b); });
-[['year', 'Year', years], ['city', 'City', L.city], ['type', 'Workout', L.type], ['channel', 'Channel', L.channel], ['plan', 'Plan', L.plan]].forEach(([k, name, list]) => {
+[['year', 'Year', years], ['city', 'City', L.city], ['type', 'Workout', L.type], ['channel', 'Channel', L.channel], ['plan', 'Plan', L.plan]].filter(([k]) => D.filters.includes(k)).forEach(([k, name, list]) => {
   const l = el('label', {}, name), s = el('select', {id:'f-' + k}); s.append(el('option', {value:''}, 'All'));
   list.forEach((v, i) => s.append(el('option', {value: k === 'year' ? v : i}, v))); s.onchange = () => { state[k] = s.value; render(); }; l.append(s); $('filters').append(l);
 });

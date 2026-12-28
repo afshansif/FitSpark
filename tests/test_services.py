@@ -152,8 +152,13 @@ def test_dashboard_rows_keep_the_totals(sessions, tmp_path, monkeypatch):
     from fitspark import cleaning
     dash, clean = load("scripts/build_dashboard.py"), cleaning.clean_pandas(sessions)
     p = dash.payload(clean)
-    assert len(p["rows"]) == len(clean) and len(p["places"]) == len(p["lists"]["city"])
-    assert sum(r[7] for r in p["rows"]) == clean.sim_revenue.sum()
-    first = p["rows"][0]
+    assert len(p["time"]) == len(clean) and len(p["places"]) == len(p["lists"]["city"])
+    assert sum(r[7] for r in p["time"]) == clean.sim_revenue.sum()
+    first = p["time"][0]
     assert p["lists"]["city"][first[1]] == clean.sim_city.iloc[0]
     assert p["lists"]["exercise"][first[5]] == clean.name_of_exercise.iloc[0]
+    small = dash.totals(p)
+    for table in ("time", "mix", "exercise"):
+        assert len(small[table]) < len(clean) / 10
+        for col in (6, 7, 8, 9):
+            assert sum(r[col] for r in small[table]) == sum(r[col] for r in p["time"])

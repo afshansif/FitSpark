@@ -85,7 +85,7 @@ python streaming/stream.py window --output update             # also: console, s
 ```
 
 **Business dashboard:** `python scripts/build_dashboard.py`, then open `data/dashboard.html`. It has filters, a map and a
-forecast, and needs no server.
+forecast, and needs no server. With `--public` it writes `site/index.html`, which holds totals only and is the page Vercel publishes.
 
 ![Business dashboard](docs/dashboard.png)
 
@@ -106,6 +106,7 @@ Stop HDFS with `./setup/hdfs.sh stop` before shutting down.
 | `apps/` | API and Gradio apps |
 | `webapp/` | Flutter web app |
 | `bigquery/`, `live_data/`, `powerbi/` | cloud load, YouTube snapshots, Power BI measures and build guide |
+| `site/`, `vercel.json` | the public dashboard and its Vercel settings |
 | `docs/` | data dictionary, architecture, metrics, step map |
 | `tests/` | Python tests |
 
