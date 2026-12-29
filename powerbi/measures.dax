@@ -13,7 +13,7 @@ ADDCOLUMNS (
 Session Date = DATE ( YEAR ( Sessions[sim_session_ts] ), MONTH ( Sessions[sim_session_ts] ), DAY ( Sessions[sim_session_ts] ) )
 Intensity = SWITCH ( TRUE (), Sessions[calories_burned] < 911, "Light", Sessions[calories_burned] < 1553, "Moderate", "Intense" )
 
-// --- Measures
+// --- Measures (these are the names for Power BI Desktop with the four separate sources)
 Sessions Count = DISTINCTCOUNT ( Sessions[sim_session_id] )
 Branches Used = DISTINCTCOUNT ( Sessions[sim_branch_id] )
 Units = SUM ( Sessions[sim_quantity] )

@@ -1,0 +1,27 @@
+// Measures in the online model "FitSpark Gym Analytics" (tables from fitspark_powerbi.xlsx).
+// revenue, expenses, profit and intensity are already columns in Sessions. Money is simulated, in PKR.
+
+Total Revenue = SUM ( Sessions[revenue] )
+Total Expenses = SUM ( Sessions[expenses] )
+Total Profit = [Total Revenue] - [Total Expenses]
+Units Sold = SUM ( Sessions[sim_quantity] )
+Sessions Count = DISTINCTCOUNT ( Sessions[sim_session_id] )
+Profit Margin = DIVIDE ( [Total Profit], [Total Revenue] )
+Average Calories = AVERAGE ( Sessions[calories_burned] )
+Average Rating = AVERAGE ( Sessions[rating] )
+
+// Latest year against the year before. It follows the Year slicer.
+Latest Year Revenue =
+VAR LastYear = MAX ( 'Calendar'[year] )
+RETURN CALCULATE ( [Total Revenue], 'Calendar'[year] = LastYear )
+
+Revenue Last Year =
+VAR PrevYear = FORMAT ( VALUE ( MAX ( 'Calendar'[year] ) ) - 1, "0" )
+RETURN CALCULATE ( [Total Revenue], 'Calendar'[year] = PrevYear )
+
+Revenue Growth = DIVIDE ( [Latest Year Revenue] - [Revenue Last Year], [Revenue Last Year] )
+
+// Colour of the highest bar
+Max City Colour =
+VAR Best = MAXX ( ALLSELECTED ( Branches[sim_city] ), [Total Revenue] )
+RETURN IF ( [Total Revenue] = Best, "#8B2F6B", "#CDB6C6" )

@@ -25,7 +25,8 @@ personal account, Windows, or the instructor. Nothing in this repository replace
 | 5.1 to 5.5 Streaming | `streaming/` | Code |
 | 6.1 to 6.4 Quality and privacy | `notebooks/07_quality_privacy.ipynb` | Code |
 | 6.5 Access | `scripts/hdfs_access_test.sh` | Code |
-| 7.1 to 7.5 Dashboard | `scripts/build_dashboard.py` | Code. **Different tool:** a browser dashboard instead of Power BI. No waterfall, funnel, gauge or treemap. The Power BI sources and DAX in `powerbi/` have **not been run**; the `.pbix` is **not done** |
+| 7.1 to 7.5 Dashboard | `scripts/build_powerbi.py`, `powerbi/` | Power BI report made in Power BI online: 5 pages with every visual type in 7.3, slicers, page buttons, clear button and forecast. The page layout is written by the script and imported. **Different source:** one Excel workbook, not four. **Not done:** MySQL and JSON import, column profile, DAX column and table. You: screenshots, one measure checked by hand |
+| Extra dashboard | `scripts/build_dashboard.py` | Code. A browser version of the same data |
 | 7.6 Live sheet | | **Not done** |
 | 7.7 YouTube | `live_data/youtube_feed.py` | Code, run on real data without a key. **No comments**, only videos and their figures. `youtube_snapshot.py` gets comments, but needs a key and has only been tested with fake replies |
 | 7.8 Sentiment | `notebooks/08_live_youtube.ipynb` | Code, on video titles. You: 20 comments labelled by hand |

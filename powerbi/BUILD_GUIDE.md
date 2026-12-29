@@ -5,8 +5,15 @@ school account. Run `python scripts/export_powerbi.py` first; it writes the sour
 
 **In the browser:** upload `fitspark_powerbi.xlsx`. It has the tables Sessions, Branches, Plans, Exercises and Calendar.
 Revenue, expenses, profit, intensity and `session_date` are already columns in Sessions, so join on `session_date`
-instead of `Session Date`, and skip the calculated table and columns in `measures.dax`. The MySQL import and Python
-script steps need Desktop.
+instead of `Session Date`, and use `measures_online.dax`. In the import window set `session_date` and `date` to Date and
+`year` to Text, then refresh the data once after adding the Calendar relationship. The MySQL import needs Desktop.
+
+The pages of the finished report come from `scripts/build_powerbi.py`:
+1. Create an empty report on the model and use File > Download this file.
+2. Run `python scripts/build_powerbi.py starter.pbix "FitSpark Dashboard.pbix"`.
+3. In My workspace choose Import > Report > From this computer.
+
+The `.pbix` holds the session data, so like the other data files it is not in Git.
 
 **In Desktop:** use the four separate sources below.
 
