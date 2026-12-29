@@ -8,7 +8,7 @@ personal account, Windows, or the instructor. Nothing in this repository replace
 | 1.1 Proposal | `proposal/` | You: instructor's signature and date |
 | 1.2 Domain study | | You: hand drawing and sources |
 | 1.3, 1.4 Machine and HDFS | `setup/` | Code run on macOS and on an Ubuntu 22.04 virtual machine. You: Ubuntu on Windows, as the brief asks |
-| 1.5 HDFS commands | `scripts/load_hdfs.sh` | Code |
+| 1.5 HDFS commands | `scripts/load_hdfs.sh`, `docs/hdfs/hdfs_listing.txt` | Code, with the file listing |
 | 1.6 Two sources | `bigquery/combine_sources.py make` | Files are made. You: upload them to Google Sheets |
 | 1.7 to 1.9 EDA | `notebooks/01_pandas_eda.ipynb` | Code. You: handwritten observations and hand check |
 | 1.10 to 1.13 PySpark | `notebooks/02_pyspark_basics.ipynb` | Code |

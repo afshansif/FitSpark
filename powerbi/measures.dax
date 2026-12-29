@@ -28,4 +28,4 @@ Revenue Growth = DIVIDE ( [Revenue] - [Revenue Last Year], [Revenue Last Year] )
 // Colour for the "highlight the maximum" bars: Format > Bars > Colour > fx > Field value
 Max City Colour =
 VAR Best = MAXX ( ALLSELECTED ( Branches[sim_city] ), [Revenue] )
-RETURN IF ( [Revenue] = Best, "#2A7F8E", "#C9D3D8" )
+RETURN IF ( [Revenue] = Best, "#8B2F6B", "#DDD3DA" )

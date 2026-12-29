@@ -1,7 +1,14 @@
 # Building the Power BI report
 
-Power BI Desktop runs only on Windows, so the `.pbix` file has to be made there. This folder has the parts that can be
-prepared in advance. Run `python scripts/export_powerbi.py` first; it writes the source files to `data/powerbi`.
+Power BI Desktop runs only on Windows. Power BI in the browser (app.powerbi.com) also works on a Mac, with a work or
+school account. Run `python scripts/export_powerbi.py` first; it writes the source files to `data/powerbi`.
+
+**In the browser:** upload `fitspark_powerbi.xlsx`. It has the tables Sessions, Branches, Plans, Exercises and Calendar.
+Revenue, expenses, profit, intensity and `session_date` are already columns in Sessions, so join on `session_date`
+instead of `Session Date`, and skip the calculated table and columns in `measures.dax`. The MySQL import and Python
+script steps need Desktop.
+
+**In Desktop:** use the four separate sources below.
 
 ## Load (step 7.1)
 | File | Get Data | Table name |
