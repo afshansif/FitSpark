@@ -122,9 +122,12 @@ the Python tests, the `console`, `store` and `predict` streaming modes, and the 
 Run in BigQuery (free sandbox): both loads, all three ways of reading back, and every query in `bigquery/sql/`. Loading
 twice adds no duplicates, and one changed record arrives correctly.
 
-Some steps of the brief are done with other means: local CSV files instead of Google Sheets, a browser dashboard instead of
-Power BI, YouTube video titles instead of comments, and our own taxi queries and failing-UDF exercise instead of the lab
-manual's. Not run: `youtube_snapshot.py` against the real service, and the Power BI measures. The
+Built in Power BI online: a five-page report whose totals match the pandas results. A city filter, the page buttons and the
+clear button were tried as well. It uses one Excel workbook; the MySQL and JSON imports have not been done.
+
+Some steps of the brief are done with other means: local CSV files instead of Google Sheets, YouTube video titles instead of
+comments, and our own taxi queries and failing-UDF exercise instead of the lab manual's. Not run: `youtube_snapshot.py`
+against the real service, and `powerbi/measures.dax`, which is for Power BI Desktop. The
 [step map](docs/STEP_MAP.md) lists every step and its status.
 
 ## Credits
