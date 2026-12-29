@@ -109,6 +109,7 @@ Stop HDFS with `./setup/hdfs.sh stop` before shutting down.
 | `bigquery/`, `live_data/`, `powerbi/` | cloud load, YouTube snapshots, Power BI measures and build guide |
 | `site/`, `vercel.json` | the public dashboard and its Vercel settings |
 | `docs/` | data dictionary, architecture, metrics, step map |
+| `submission/` | report, slides and poster |
 | `tests/` | Python tests |
 
 ## Status

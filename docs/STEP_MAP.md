@@ -30,7 +30,7 @@ personal account, Windows, or the instructor. Nothing in this repository replace
 | 7.6 Live sheet | | **Not done** |
 | 7.7 YouTube | `live_data/youtube_feed.py` | Code, run on real data without a key. **No comments**, only videos and their figures. `youtube_snapshot.py` gets comments, but needs a key and has only been tested with fake replies |
 | 7.8 Sentiment | `notebooks/08_live_youtube.ipynb` | Code, on video titles. You: 20 comments labelled by hand |
-| 8.1 to 8.5 Report and defence | | You: report, drawings, poster, slides, recordings, viva |
+| 8.1 to 8.5 Report and defence | `submission/` | Report, slides and poster are drafted. You: check the report and put it in your own words, change requests chapter, hand drawing, printed poster, recordings, viva |
 
 Extra, not in the brief: the Flutter web app in `webapp/`, served by `apps/api.py`.
 
